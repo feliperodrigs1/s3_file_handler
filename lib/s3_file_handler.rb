@@ -5,16 +5,23 @@ require_relative "s3_file_handler/version"
 require_relative "s3_file_handler/configuration"
 require_relative "s3_file_handler/result"
 require_relative "s3_file_handler/base_operation"
-require_relative "s3_file_handler/bucket/create"
-require_relative "s3_file_handler/bucket/delete"
-require_relative "s3_file_handler/bucket/list"
-require_relative "s3_file_handler/bucket/exists"
+
+Dir[File.join(__dir__, "s3_file_handler", "{bucket,file}", "*.rb")].sort.each do |file|
+  require file
+end
 
 module S3FileHandler
   class Error < StandardError; end
   
   class << self
     attr_accessor :configuration
+
+    OPERATIONS_MAP = {
+      create_bucket:  "Bucket::Create",
+      delete_bucket:  "Bucket::Delete",
+      list_buckets:   "Bucket::List",
+      bucket_exists?: "Bucket::Exists"
+    }.freeze
 
     def configure
       self.configuration ||= Configuration.new
@@ -28,20 +35,11 @@ module S3FileHandler
       @client ||= Aws::S3::Client.new(configuration.client_options)
     end
 
-    def create_bucket(bucket_name)
-      Bucket::Create.new(bucket_name).execute
-    end
-
-    def delete_bucket(bucket_name)
-      Bucket::Delete.new(bucket_name).execute
-    end
-
-    def list_buckets
-      Bucket::List.new.execute
-    end
-
-    def bucket_exists?(bucket_name)
-      Bucket::Exists.new(bucket_name).execute
+    OPERATIONS_MAP.each do |method_name, class_name|
+      define_method(method_name) do |*args, **kwargs|
+        klass = const_get("S3FileHandler::#{class_name}")
+        klass.new(*args, **kwargs).execute
+      end
     end
   end
 end
