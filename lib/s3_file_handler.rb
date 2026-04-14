@@ -1,8 +1,45 @@
 # frozen_string_literal: true
 
+require "aws-sdk-s3"
 require_relative "s3_file_handler/version"
+require_relative "s3_file_handler/configuration"
+require_relative "s3_file_handler/result"
+require_relative "s3_file_handler/base_operation"
+
+Dir[File.join(__dir__, "s3_file_handler", "{bucket,file}", "*.rb")].sort.each do |file|
+  require file
+end
 
 module S3FileHandler
   class Error < StandardError; end
-  # Your code goes here...
+  
+  class << self
+    attr_accessor :configuration
+
+    OPERATIONS_MAP = {
+      create_bucket:  "Bucket::Create",
+      delete_bucket:  "Bucket::Delete",
+      list_buckets:   "Bucket::List",
+      bucket_exists?: "Bucket::Exists"
+    }.freeze
+
+    def configure
+      self.configuration ||= Configuration.new
+      yield(configuration) if block_given?
+      configuration
+    end
+
+    def client
+      raise Error, 'S3FileHandler is not configured. Please call S3FileHandler.configure and set the necessary credentials.' unless configuration
+
+      @client ||= Aws::S3::Client.new(configuration.client_options)
+    end
+
+    OPERATIONS_MAP.each do |method_name, class_name|
+      define_method(method_name) do |*args, **kwargs|
+        klass = const_get("S3FileHandler::#{class_name}")
+        klass.new(*args, **kwargs).execute
+      end
+    end
+  end
 end
