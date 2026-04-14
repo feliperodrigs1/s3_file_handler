@@ -11,13 +11,16 @@ module S3FileHandler
       end
 
       def execute
-        handle_aws_errors do
-          client.head_bucket(bucket: bucket_name)
-
-          result({ exists: true })
-        end
+        client.head_bucket(bucket: bucket_name)
+        result({ exists: true })
       rescue Aws::S3::Errors::NotFound, Aws::S3::Errors::Forbidden
         result({ exists: false })
+      rescue Aws::S3::Errors::ServiceError => e
+        errors << "AWS S3 API error: #{e.message}"
+        result
+      rescue StandardError => e
+        errors << "Unexpected error: #{e.message}"
+        result
       end
     end
   end
