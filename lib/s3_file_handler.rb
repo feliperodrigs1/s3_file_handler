@@ -6,7 +6,7 @@ require_relative "s3_file_handler/configuration"
 require_relative "s3_file_handler/result"
 require_relative "s3_file_handler/base_operation"
 
-Dir[File.join(__dir__, "s3_file_handler", "{bucket,file}", "*.rb")].sort.each do |file|
+Dir[File.join(__dir__, "s3_file_handler", "{bucket,folder,file}", "*.rb")].sort.each do |file|
   require file
 end
 
@@ -17,10 +17,14 @@ module S3FileHandler
     attr_accessor :configuration
 
     OPERATIONS_MAP = {
-      create_bucket:  "Bucket::Create",
-      delete_bucket:  "Bucket::Delete",
-      list_buckets:   "Bucket::List",
-      bucket_exists?: "Bucket::Exists"
+      create_bucket:  'Bucket::Create',
+      delete_bucket:  'Bucket::Delete',
+      list_buckets:   'Bucket::List',
+      bucket_exists?: 'Bucket::Exists',
+      create_folder:  'Folder::Create',
+      delete_folder:  'Folder::Delete',
+      list_folders:   'Folder::List',
+      folder_exists?: 'Folder::Exists'
     }.freeze
 
     def configure
