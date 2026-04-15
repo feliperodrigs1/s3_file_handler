@@ -7,6 +7,7 @@ module S3FileHandler
 
       def initialize(bucket_name, folder_name, force: false, client: S3FileHandler.client)
         super(client: client)
+
         @bucket_name = bucket_name
         @folder_name = folder_name.end_with?('/') ? folder_name : "#{folder_name}/"
         @force = force
@@ -21,17 +22,18 @@ module S3FileHandler
       private
 
       def delete_empty_folder
-        response = client.list_objects_v2(bucket: bucket_name, prefix: folder_name, max_keys: 2)
-        
-        has_contents = response.contents.any? { |obj| obj.key != folder_name }
-
-        if has_contents
+        if has_contents?
           errors << "AWS S3 API error: The folder is not empty. Use force: true to delete it."
           return result
         end
 
         client.delete_object(bucket: bucket_name, key: folder_name)
         result({ bucket: bucket_name, folder: folder_name, status: 'deleted' })
+      end
+
+      def has_contents?
+        response = client.list_objects_v2(bucket: bucket_name, prefix: folder_name, max_keys: 2)
+        response.contents.any? { |obj| obj.key != folder_name }
       end
 
       def delete_recursively

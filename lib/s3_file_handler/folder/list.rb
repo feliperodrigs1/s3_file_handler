@@ -7,6 +7,7 @@ module S3FileHandler
 
       def initialize(bucket_name, prefix_path: '', client: S3FileHandler.client)
         super(client: client)
+
         @bucket_name = bucket_name
         @prefix = prefix_path.empty? || prefix_path.end_with?('/') ? prefix_path : "#{prefix_path}/"
       end

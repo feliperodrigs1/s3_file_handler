@@ -7,6 +7,7 @@ module S3FileHandler
 
       def initialize(bucket_name, folder_name, client: S3FileHandler.client)
         super(client: client)
+
         @bucket_name = bucket_name
         @folder_name = folder_name.end_with?('/') ? folder_name : "#{folder_name}/"
       end
