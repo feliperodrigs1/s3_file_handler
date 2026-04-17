@@ -35,6 +35,7 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency "aws-sdk-s3", "~> 1.120"
   spec.add_dependency "rexml", "~> 3.2"
+  spec.add_dependency "csv", "~> 3.2"
 
   # For more information and examples about making a new gem, check out our
   # guide at: https://bundler.io/guides/creating_gem.html
