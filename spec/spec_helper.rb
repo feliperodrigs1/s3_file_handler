@@ -18,4 +18,6 @@ RSpec.configure do |config|
 
     Aws.config[:s3] = { stub_responses: true }
   end
+
+  config.after(:each) { S3FileHandler.instance_variable_set(:@client, nil) }
 end

@@ -10,22 +10,26 @@ Dir[File.join(__dir__, "s3_file_handler", "{bucket,folder,file}", "*.rb")].sort.
   require file
 end
 
+OPERATIONS_MAP = {
+  create_bucket:  'Bucket::Create',
+  delete_bucket:  'Bucket::Delete',
+  list_buckets:   'Bucket::List',
+  bucket_exists?: 'Bucket::Exists',
+  create_folder:  'Folder::Create',
+  delete_folder:  'Folder::Delete',
+  list_folders:   'Folder::List',
+  folder_exists?: 'Folder::Exists',
+  upload_file:    'File::Upload',
+  read_file:      'File::Read',
+  delete_file:    'File::Delete',
+  file_exists?:   'File::Exists'
+}.freeze
+
 module S3FileHandler
   class Error < StandardError; end
   
   class << self
     attr_accessor :configuration
-
-    OPERATIONS_MAP = {
-      create_bucket:  'Bucket::Create',
-      delete_bucket:  'Bucket::Delete',
-      list_buckets:   'Bucket::List',
-      bucket_exists?: 'Bucket::Exists',
-      create_folder:  'Folder::Create',
-      delete_folder:  'Folder::Delete',
-      list_folders:   'Folder::List',
-      folder_exists?: 'Folder::Exists'
-    }.freeze
 
     def configure
       self.configuration ||= Configuration.new
@@ -39,7 +43,7 @@ module S3FileHandler
       @client ||= Aws::S3::Client.new(configuration.client_options)
     end
 
-    OPERATIONS_MAP.each do |method_name, class_name|
+    ::OPERATIONS_MAP.each do |method_name, class_name|
       define_method(method_name) do |*args, **kwargs|
         klass = const_get("S3FileHandler::#{class_name}")
         klass.new(*args, **kwargs).execute
