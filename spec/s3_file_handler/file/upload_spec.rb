@@ -4,12 +4,12 @@ require 'spec_helper'
 
 RSpec.describe S3FileHandler::File::Upload do
   let(:bucket_name) { 'my-test-bucket' }
-  let(:file_name) { 'pug.jpg' }
+  let(:file_key) { 'pug.jpg' }
   let(:client) { S3FileHandler.client }
 
   describe '#execute' do
     context 'when uploading with raw content' do
-      subject { described_class.new(bucket_name, file_name, content: 'raw memory data', client: client) }
+      subject { described_class.new(bucket_name, file_key, content: 'raw memory data', client: client) }
 
       it 'returns a successful Result with the correct key' do
         result = subject.execute
@@ -20,12 +20,12 @@ RSpec.describe S3FileHandler::File::Upload do
       end
     end
 
-    context 'when uploading with a local path and folder path' do
-      subject { described_class.new(bucket_name, file_name, local_path: 'tmp/pug.jpg', folder_path: 'pets', client: client) }
+    context 'when uploading with a local path' do
+      subject { described_class.new(bucket_name, 'pets/pug.jpg', local_path: 'tmp/pug.jpg', client: client) }
 
       before { allow(::File).to receive(:open).and_return(StringIO.new('fake image data')) }
 
-      it 'builds the correct full_key and returns success' do
+      it 'returns a successful Result with the full key' do
         result = subject.execute
 
         expect(result.success?).to be(true)
@@ -35,7 +35,7 @@ RSpec.describe S3FileHandler::File::Upload do
     end
 
     context 'when an AWS error occurs' do
-      subject { described_class.new(bucket_name, file_name, content: 'data', client: client) }
+      subject { described_class.new(bucket_name, file_key, content: 'data', client: client) }
 
       before do
         client.stub_responses(:put_object, ->(context) {
